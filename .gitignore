@@ -1,0 +1,28 @@
+# 开发期历史产物：256 MB / 2597 个文件，运行不需要
+_archive/
+
+# Python
+__pycache__/
+*.py[cod]
+
+# 运行日志
+*.log
+*.log.old
+crash.log
+_err.txt
+_out.txt
+
+# 代码备份与存档
+*.bak
+*.bak_*
+*.bak_before_*
+
+# 一次性截屏 / 临时图
+shot*.png
+bk_*.png
+back*.png
+band_map.png
+blink_sheet.png
+frame*.png
+always_sheet.png
+anim_*_preview.gif

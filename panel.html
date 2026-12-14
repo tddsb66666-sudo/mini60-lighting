@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MINI60 灯效</title>
+<style>
+  :root {
+    --bg: #0e1014;
+    --panel: #161920;
+    --panel-2: #1c2029;
+    --line: #262b36;
+    --line-2: #323846;
+    --text: #e9ecf1;
+    --dim: #8791a3;
+    --dim-2: #5c6577;
+    --accent: #3fd9c0;
+    --accent-soft: rgba(63, 217, 192, .12);
+    --ok: #4ad682;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font: 14px/1.55 "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    padding-bottom: 40px;
+  }
+
+  header {
+    position: sticky; top: 0; z-index: 20;
+    display: flex; align-items: center; gap: 14px;
+    padding: 14px 28px;
+    background: rgba(14, 16, 20, .88);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
+  }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; letter-spacing: .4px; }
+  .brand i {
+    width: 9px; height: 9px; border-radius: 50%;
+    background: var(--ok); box-shadow: 0 0 10px var(--ok);
+  }
+  .brand i.off { background: #d9534f; box-shadow: 0 0 10px #d9534f; }
+  .stats { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+  .stat {
+    font-size: 12px; color: var(--dim);
+    padding: 5px 11px; border-radius: 8px;
+    background: var(--panel); border: 1px solid var(--line);
+    font-variant-numeric: tabular-nums; white-space: nowrap;
+  }
+  .stat b { color: var(--text); font-weight: 600; }
+
+  main { max-width: 1120px; margin: 0 auto; padding: 20px 28px; display: grid; gap: 16px; }
+
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 18px 20px 20px;
+  }
+  .card > h2 {
+    margin: 0 0 14px; font-size: 12px; font-weight: 600;
+    letter-spacing: 1.4px; text-transform: uppercase; color: var(--dim);
+  }
+
+  .stage { display: grid; grid-template-columns: auto 1fr; gap: 26px; align-items: center; }
+  #kb { position: relative; width: 540px; height: 176px; flex: none; }
+  #kb span {
+    position: absolute; border-radius: 4px;
+    background: #222; transition: background-color .18s linear;
+  }
+  .stage-info { display: grid; gap: 10px; min-width: 0; }
+  .stage-info .line { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; }
+  .stage-info .line span { color: var(--dim); flex: none; }
+  .stage-info .line b {
+    font-weight: 500; text-align: right; overflow: hidden;
+    text-overflow: ellipsis; white-space: nowrap;
+  }
+
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 900px) { .cols { grid-template-columns: 1fr; } }
+
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .tab {
+    padding: 5px 11px; border-radius: 7px; cursor: pointer; font-size: 12.5px;
+    color: var(--dim); background: transparent; border: 1px solid transparent;
+    transition: .12s; font-family: inherit;
+  }
+  .tab:hover { color: var(--text); background: var(--panel-2); }
+  .tab.sel { color: var(--accent); background: var(--accent-soft); border-color: rgba(63,217,192,.35); }
+
+  .grid { display: flex; flex-wrap: wrap; gap: 6px; min-height: 62px; }
+  .chip {
+    padding: 6px 12px; border-radius: 8px; cursor: pointer; font-size: 12.5px;
+    background: var(--panel-2); border: 1px solid var(--line); color: var(--text);
+    transition: .12s; font-family: inherit;
+  }
+  .chip:hover { border-color: var(--line-2); }
+  .chip.sel { background: var(--accent-soft); border-color: var(--accent); color: #c8fbf1; }
+
+  .row { margin-top: 18px; }
+  .row-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+  .row-head span { font-size: 13px; }
+  .row-head b {
+    font-size: 13px; font-weight: 600; color: var(--accent);
+    font-variant-numeric: tabular-nums;
+  }
+  .hint { font-size: 11.5px; color: var(--dim-2); margin-top: 6px; line-height: 1.5; }
+
+  input[type=range] {
+    -webkit-appearance: none; appearance: none;
+    width: 100%; height: 18px; background: transparent; outline: none; cursor: pointer;
+    margin: 0; display: block;
+  }
+  input[type=range]::-webkit-slider-runnable-track {
+    height: 4px; border-radius: 3px;
+    background: linear-gradient(90deg, var(--accent) var(--pct, 50%), var(--line-2) var(--pct, 50%));
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none;
+    width: 16px; height: 16px; margin-top: -6px; border-radius: 50%;
+    background: #fff; border: 3px solid var(--accent);
+    box-shadow: 0 1px 6px rgba(0,0,0,.6);
+  }
+  input[type=range]::-moz-range-track { height: 4px; border-radius: 3px; background: var(--line-2); }
+  input[type=range]::-moz-range-progress { height: 4px; border-radius: 3px; background: var(--accent); }
+  input[type=range]::-moz-range-thumb {
+    width: 12px; height: 12px; border-radius: 50%;
+    background: #fff; border: 3px solid var(--accent);
+  }
+  .fx-body.off { opacity: .32; pointer-events: none; }
+
+  .power { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .seg { display: inline-flex; background: var(--panel-2); border: 1px solid var(--line); border-radius: 9px; padding: 3px; }
+  .seg button {
+    border: 0; background: transparent; color: var(--dim); cursor: pointer;
+    font: inherit; font-size: 12.5px; padding: 5px 12px; border-radius: 6px; transition: .12s;
+  }
+  .seg button:hover { color: var(--text); }
+  .seg button.sel { background: var(--accent-soft); color: var(--accent); }
+
+  footer { max-width: 1120px; margin: 0 auto; padding: 4px 28px; color: var(--dim-2); font-size: 12px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand"><i id="dot"></i><span>MINI60 灯效</span></div>
+  <div class="stats">
+    <span class="stat" id="s-backend">连接中</span>
+    <span class="stat"><b id="s-fps">--</b> FPS</span>
+    <span class="stat" id="s-status">启动中</span>
+  </div>
+</header>
+
+<main>
+
+  <section class="card">
+    <h2>实时预览</h2>
+    <div class="stage">
+      <div id="kb"></div>
+      <div class="stage-info">
+        <div class="line"><span>底色</span><b id="i-style">—</b></div>
+        <div class="line"><span>特效</span><b id="i-effect">—</b></div>
+        <div class="line"><span>模式</span><b id="i-mode">—</b></div>
+        <div class="line"><span>换色周期</span><b id="i-hold">—</b></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="cols">
+
+    <section class="card">
+      <h2>灯光</h2>
+      <div class="tabs" id="tabs"></div>
+      <div class="grid" id="styles"></div>
+
+      <div class="row">
+        <div class="row-head"><span>换色速度</span><b id="v-color_speed">1.00×</b></div>
+        <input type="range" id="color_speed" min="0.25" max="3" step="0.05">
+        <div class="hint" id="h-color_speed"></div>
+      </div>
+
+      <div class="row">
+        <div class="row-head"><span>亮度</span><b id="v-brightness">100%</b></div>
+        <input type="range" id="brightness" min="0.15" max="1" step="0.01">
+        <div class="hint">压在特效之后统一乘，调暗不会改变暗环的对比。</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>按键特效</h2>
+      <div class="grid" id="effects"></div>
+      <div class="fx-body" id="fx-body">
+        <div class="row">
+          <div class="row-head"><span>强度</span><b id="v-ripple_dark">100%</b></div>
+          <input type="range" id="ripple_dark" min="0" max="1" step="0.01">
+          <div class="hint" id="h-ripple_dark">波扫过时压多暗，100% 压到纯黑。</div>
+        </div>
+        <div class="row">
+          <div class="row-head"><span>扩散速度</span><b id="v-ripple_speed">8.0 格/秒</b></div>
+          <input type="range" id="ripple_speed" min="2" max="20" step="0.5">
+          <div class="hint" id="h-ripple_speed"></div>
+        </div>
+        <div class="row">
+          <div class="row-head"><span id="l-ripple_width">环厚度</span><b id="v-ripple_width">0.95 格</b></div>
+          <input type="range" id="ripple_width" min="0.3" max="2" step="0.05">
+          <div class="hint" id="h-ripple_width">细一点是细环，粗一点是一片。</div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <section class="card">
+    <h2>省电</h2>
+    <div class="power">
+      <span style="font-size:13px">闲置关灯</span>
+      <div class="seg" id="idle">
+        <button data-v="0">不关</button>
+        <button data-v="15">15 分钟</button>
+        <button data-v="30">30 分钟</button>
+        <button data-v="60">1 小时</button>
+        <button data-v="120">2 小时</button>
+      </div>
+      <span class="hint" style="margin:0" id="h-idle">到点发一帧全黑并停止推流，按任意键立刻恢复。</span>
+    </div>
+  </section>
+
+</main>
+
+<footer>参数实时生效并写入 kbld_config.json，重启不会丢。</footer>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const SLIDERS = ['color_speed', 'brightness', 'ripple_dark', 'ripple_speed', 'ripple_width'];
+let state = null;
+let curGroup = null;
+let built = false;
+let dragging = null;
+let timer = null;
+let keys = [];
+
+// 三个"波"类特效共用同一组滑块，但同一个滑块对它们的意思不一样。
+// 这里的倍率必须和 kbld.py 的 _effect_kw() 保持一致，改一处要改两处。
+const FX = {
+  'ripple': {
+    on: true,
+    widthLabel: '环厚度',
+    widthMul: 1.0,
+    widthHint: '细一点是细环，粗一点是一片。',
+    darkHint: '环里压多暗，100% 压到纯黑。',
+  },
+  'splash': {
+    on: true,
+    widthLabel: '尾巴长度',
+    widthMul: 3.4,
+    widthHint: '波扫过之后拖多长的尾巴。越长越像一片水，短了接近一条环。',
+    darkHint: '波前那条线上压多暗，100% 压到纯黑。',
+  },
+  'splash-sharp': {
+    on: true,
+    widthLabel: '尾巴长度',
+    widthMul: 2.1,
+    widthHint: '尾巴比"水波"短，前缘有一点点坡度，像水滴落下去那一圈。',
+    darkHint: '最暗那一圈压多暗，100% 压到纯黑。',
+  },
+};
+const fxOf = () => FX[state && state.effect] || null;
+
+function fmt(key, v) {
+  if (key === 'brightness') return Math.round(v * 100) + '%';
+  if (key === 'color_speed') return v.toFixed(2) + '×';
+  if (key === 'ripple_dark') return Math.round(v * 100) + '%';
+  if (key === 'ripple_speed') return v.toFixed(1) + ' 格/秒';
+  if (key === 'ripple_width') {
+    const fx = fxOf();
+    // 波类特效显示的是"实际生效的格数"，不是滑块原始值
+    return (fx ? v * fx.widthMul : v).toFixed(2) + ' 格';
+  }
+  return v;
+}
+
+function paintRange(el) {
+  const p = (el.value - el.min) / (el.max - el.min) * 100;
+  el.style.setProperty('--pct', p + '%');
+}
+
+function buildKeyboard() {
+  const box = $('#kb');
+  box.innerHTML = '';
+  keys = [];
+  const U = 34, GAP = 3;
+  state.pos.forEach((p, i) => {
+    const w = state.widths[i];
+    const el = document.createElement('span');
+    el.style.left = (p[0] - w / 2) * U + GAP / 2 + 'px';
+    el.style.top = p[1] * U + GAP / 2 + 'px';
+    el.style.width = w * U - GAP + 'px';
+    el.style.height = U - GAP + 'px';
+    box.appendChild(el);
+    keys.push(el);
+  });
+}
+
+function paintKeyboard() {
+  if (!state.colors || state.colors.length !== keys.length) return;
+  for (let i = 0; i < keys.length; i++) {
+    const c = state.colors[i];
+    keys[i].style.backgroundColor = 'rgb(' + c[0] + ',' + c[1] + ',' + c[2] + ')';
+  }
+}
+
+function buildTabs() {
+  const box = $('#tabs');
+  box.innerHTML = '';
+  for (const g of state.styles) {
+    const t = document.createElement('button');
+    t.className = 'tab' + (g.group === curGroup ? ' sel' : '');
+    t.textContent = g.group;
+    t.onclick = () => { curGroup = g.group; buildTabs(); buildStyles(); };
+    box.appendChild(t);
+  }
+}
+
+function buildStyles() {
+  const box = $('#styles');
+  box.innerHTML = '';
+  const g = state.styles.find(x => x.group === curGroup);
+  if (!g) return;
+  for (const it of g.items) {
+    const b = document.createElement('button');
+    b.className = 'chip' + (it.key === state.base_style ? ' sel' : '');
+    b.textContent = it.short;
+    b.title = it.label;
+    b.onclick = () => send({ base_style: it.key });
+    box.appendChild(b);
+  }
+}
+
+function buildEffects() {
+  const box = $('#effects');
+  box.innerHTML = '';
+  for (const e of state.effects) {
+    const b = document.createElement('button');
+    b.className = 'chip' + (e.key === state.effect ? ' sel' : '');
+    b.textContent = e.label.replace(/^特效 · /, '');
+    b.onclick = () => send({ effect: e.key });
+    box.appendChild(b);
+  }
+}
+
+function buildIdle() {
+  document.querySelectorAll('#idle button').forEach(b => {
+    b.classList.toggle('sel', parseInt(b.dataset.v, 10) === state.tuning.idle_off_min);
+  });
+}
+
+function refresh() {
+  $('#s-status').textContent = state.status;
+  $('#s-backend').textContent = state.backend === 'aa24' ? '2.4G 无线'
+    : state.backend === 'wired' ? '有线' : '未连接';
+  $('#s-fps').textContent = state.fps.toFixed(1);
+  $('#dot').classList.toggle('off', state.backend !== 'aa24' && state.backend !== 'wired');
+
+  for (const key of SLIDERS) {
+    const el = $('#' + key);
+    const v = state.tuning[key];
+    if (dragging !== key) { el.value = v; paintRange(el); }
+    $('#v-' + key).textContent = fmt(key, v);
+  }
+  const t = state.tuning;
+  $('#h-color_speed').textContent = state.base_hold
+    ? ('这个样式原本每 ' + state.base_hold.toFixed(2) + ' 秒换一批，现在约 '
+       + (state.base_hold / t.color_speed).toFixed(2) + ' 秒')
+    : '只影响会自己变的样式';
+  $('#h-ripple_speed').textContent =
+    '从按下到扩到最远约 ' + (19 / t.ripple_speed).toFixed(1) + ' 秒';
+
+  // 波类特效才启用这组滑块；off / wave / pulse 没有"波"，置灰。
+  const fx = fxOf();
+  $('#fx-body').classList.toggle('off', !fx);
+  if (fx) {
+    $('#l-ripple_width').textContent = fx.widthLabel;
+    $('#h-ripple_width').textContent = fx.widthHint;
+    $('#h-ripple_dark').textContent = fx.darkHint;
+  }
+
+  const style = state.styles.flatMap(g => g.items).find(i => i.key === state.base_style);
+  $('#i-style').textContent = style ? style.label : state.base_style;
+  const eff = state.effects.find(e => e.key === state.effect);
+  $('#i-effect').textContent = eff ? eff.label.replace(/^特效 · /, '') : state.effect;
+  $('#i-mode').textContent = state.mode === 'live' ? '实时合成' : '固定动画';
+  $('#i-hold').textContent = state.base_hold
+    ? (state.base_hold / t.color_speed).toFixed(2) + ' 秒' : '—';
+  $('#h-idle').textContent = t.idle_off_min
+    ? ('闲置 ' + t.idle_off_min + ' 分钟后发一帧全黑并停推流，按任意键立刻恢复。')
+    : '到点发一帧全黑并停止推流，按任意键立刻恢复。';
+
+  if (!built) {
+    buildKeyboard();
+    if (!curGroup) {
+      const g = state.styles.find(x => x.items.some(i => i.key === state.base_style));
+      curGroup = g ? g.group : state.styles[0].group;
+    }
+    buildTabs();
+    buildStyles();
+    buildEffects();
+    for (const key of SLIDERS) {
+      const el = $('#' + key);
+      el.addEventListener('input', () => {
+        dragging = key;
+        paintRange(el);
+        $('#v-' + key).textContent = fmt(key, parseFloat(el.value));
+        queue({ [key]: parseFloat(el.value) });
+      });
+      el.addEventListener('change', () => { dragging = null; });
+    }
+    $('#idle').addEventListener('click', (e) => {
+      const b = e.target.closest('button');
+      if (!b) return;
+      send({ tuning: { idle_off_min: parseInt(b.dataset.v, 10) } });
+    });
+    built = true;
+  }
+  buildIdle();
+  paintKeyboard();
+}
+
+function queue(tuning) {
+  clearTimeout(timer);
+  timer = setTimeout(() => send({ tuning }), 110);
+}
+
+async function send(payload) {
+  try {
+    const r = await fetch('/api/set', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    const d = await r.json();
+    if (!d.state) return;
+    state = d.state;
+    if (payload.base_style) { buildTabs(); buildStyles(); }
+    if (payload.effect) buildEffects();
+    refresh();
+  } catch (e) { /* 面板断开不影响键盘 */ }
+}
+
+async function poll() {
+  try {
+    const r = await fetch('/api/state');
+    state = await r.json();
+    refresh();
+  } catch (e) {
+    $('#s-status').textContent = '程序未运行';
+    $('#s-backend').textContent = '未连接';
+    $('#dot').classList.add('off');
+  }
+}
+
+poll();
+setInterval(poll, 700);
+</script>
+</body>
+</html>
